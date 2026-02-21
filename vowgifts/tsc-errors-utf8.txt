@@ -1,0 +1,36 @@
+﻿apps/api/src/modules/auth/auth.service.ts(21,40): error TS6059: File 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/packages/types/src/index.ts' is not under 'rootDir' 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/apps/api/src'. 'rootDir' is expected to contain all source files.
+  The file is in the program because:
+    Imported via '@vowgifts/types' from file 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/apps/api/src/modules/auth/auth.service.ts'
+    Imported via '@vowgifts/types' from file 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/apps/api/src/common/decorators/current-user.decorator.ts'
+    Imported via '@vowgifts/types' from file 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/apps/api/src/modules/auth/auth.controller.ts'
+    Imported via '@vowgifts/types' from file 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/apps/api/src/modules/auth/strategies/jwt.strategy.ts'
+    Imported via '@vowgifts/types' from file 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/apps/api/src/modules/users/users.controller.ts'
+    Imported via '@vowgifts/types' from file 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/apps/api/src/modules/weddings/weddings.controller.ts'
+    Imported via '@vowgifts/types' from file 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/apps/api/src/modules/gifts/gifts.controller.ts'
+    Imported via '@vowgifts/types' from file 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/apps/api/src/modules/financials/financials.controller.ts'
+apps/api/src/modules/auth/dto/login.dto.ts(11,5): error TS2564: Property 'email' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/auth/dto/login.dto.ts(16,5): error TS2564: Property 'password' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/auth/dto/register.dto.ts(15,5): error TS2564: Property 'email' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/auth/dto/register.dto.ts(21,5): error TS2564: Property 'password' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/auth/dto/register.dto.ts(27,5): error TS2564: Property 'coupleName' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/financials/dto/request-payout.dto.ts(11,5): error TS2564: Property 'weddingId' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/financials/dto/request-payout.dto.ts(16,5): error TS2564: Property 'amountCents' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/gifts/dto/create-gift-item.dto.ts(13,5): error TS2564: Property 'name' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/gifts/dto/create-gift-item.dto.ts(34,5): error TS2564: Property 'type' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/gifts/dto/reserve-gift.dto.ts(12,5): error TS2564: Property 'guestName' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/gifts/gifts.controller.ts(38,24): error TS6133: 'user' is declared but its value is never read.
+apps/api/src/modules/gifts/gifts.controller.ts(51,24): error TS6133: 'user' is declared but its value is never read.
+apps/api/src/modules/groomsmen/dto/create-groomsman.dto.ts(12,5): error TS2564: Property 'name' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/groomsmen/dto/create-groomsman.dto.ts(16,5): error TS2564: Property 'role' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/guests/dto/create-guest.dto.ts(11,5): error TS2564: Property 'name' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/payments/payments.controller.ts(13,5): error TS2564: Property 'giftItemId' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/payments/payments.controller.ts(16,5): error TS2564: Property 'method' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/payments/payments.service.ts(15,34): error TS6138: Property 'prisma' is declared but its value is never read.
+apps/api/src/modules/rsvp/dto/confirm-rsvp.dto.ts(11,5): error TS2564: Property 'status' has no initializer and is not definitely assigned in the constructor.
+packages/types/src/index.ts(11,15): error TS6059: File 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/packages/types/src/wedding.types.ts' is not under 'rootDir' 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/apps/api/src'. 'rootDir' is expected to contain all source files.
+packages/types/src/index.ts(12,15): error TS6059: File 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/packages/types/src/gift.types.ts' is not under 'rootDir' 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/apps/api/src'. 'rootDir' is expected to contain all source files.
+packages/types/src/index.ts(13,15): error TS6059: File 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/packages/types/src/guest.types.ts' is not under 'rootDir' 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/apps/api/src'. 'rootDir' is expected to contain all source files.
+packages/types/src/index.ts(14,15): error TS6059: File 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/packages/types/src/auth.types.ts' is not under 'rootDir' 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/apps/api/src'. 'rootDir' is expected to contain all source files.
+packages/types/src/index.ts(15,15): error TS6059: File 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/packages/types/src/financial.types.ts' is not under 'rootDir' 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/apps/api/src'. 'rootDir' is expected to contain all source files.
+packages/types/src/index.ts(16,15): error TS6059: File 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/packages/types/src/common.types.ts' is not under 'rootDir' 'C:/00 - WorkStation/00 - Projeto Casamento/vowgifts/apps/api/src'. 'rootDir' is expected to contain all source files.
+

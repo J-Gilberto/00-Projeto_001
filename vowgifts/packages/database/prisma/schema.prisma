@@ -1,0 +1,293 @@
+// =============================================================
+// VowGifts — Prisma Database Schema
+// This file defines ALL database models used across the platform.
+// It is the single source of truth for the database structure.
+// Never define models directly in apps/ — always define them here.
+// =============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// -------------------------------------------------------
+// ENUMS
+// -------------------------------------------------------
+
+// The role a user has within the platform
+enum UserRole {
+  COUPLE   // Wedding couple (main users)
+  ADMIN    // Platform administrator
+}
+
+// Whether a gift item requires physical pickup or is paid virtually
+enum GiftType {
+  PHYSICAL  // Guest picks up and brings the gift
+  VIRTUAL   // Guest pays via PIX/card; couple receives money
+}
+
+// Current reservation state of a physical gift
+enum GiftReservationStatus {
+  RESERVED   // Guest has reserved this item
+  CONFIRMED  // Payment or commitment confirmed
+  CANCELLED  // Reservation was cancelled
+}
+
+// Guest confirmation status
+enum RsvpStatus {
+  PENDING   // No response yet
+  CONFIRMED // Guest confirmed attendance
+  DECLINED  // Guest declined
+  MAYBE     // Guest is uncertain
+}
+
+// Whether the groomsman is a male (groomsman) or female (bridesmaid)
+enum GroomsmanRole {
+  GROOMSMAN  // Padrinho
+  BRIDESMAID // Madrinha
+}
+
+// Financial transaction types
+enum TransactionType {
+  GIFT_RECEIVED  // Money received from a virtual gift
+  PAYOUT         // Money sent to the couple
+  REFUND         // Refund to a guest
+  FEE            // Platform fee deducted
+}
+
+// Payout request status (KYC-gated)
+enum PayoutStatus {
+  PENDING    // Awaiting KYC review
+  APPROVED   // KYC verified, processing payment
+  COMPLETED  // Money sent to couple's bank account
+  REJECTED   // KYC or bank details issue
+}
+
+// Active subscription package for the wedding
+enum WeddingPackage {
+  ESSENCIAL  // R$ 149.90 — basic, up to 30 gift items
+  PREMIUM    // R$ 349.90 — unlimited, WhatsApp RSVP, Groomsmen Manual, custom domain
+  VIP        // R$ 549.90 — all Premium features + personalized support
+}
+
+// -------------------------------------------------------
+// MODEL: User
+// Represents a couple account on the platform.
+// -------------------------------------------------------
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         UserRole @default(COUPLE)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // A user can own one wedding
+  wedding Wedding?
+
+  @@map("users")
+}
+
+// -------------------------------------------------------
+// MODEL: Wedding
+// Stores all details about the wedding event.
+// Belongs to a User (the couple).
+// -------------------------------------------------------
+model Wedding {
+  id          String         @id @default(cuid())
+  coupleName  String         @map("couple_name")       // e.g. "João & Gabriela"
+  date        DateTime?
+  venue       String?
+  city        String?
+  state       String?
+  slug        String         @unique                    // URL slug: vowgifts.com.br/joao-e-gabriela
+  customDomain String?       @unique @map("custom_domain") // e.g. joaogabi.com.br
+  theme       String         @default("CLASSIC")        // Selected site template
+  package     WeddingPackage @default(ESSENCIAL)
+  expiresAt   DateTime?      @map("expires_at")         // 15 or 30 days after wedding date
+  isActive    Boolean        @default(true) @map("is_active")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  // Owner
+  userId      String         @unique @map("user_id")
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Relations
+  giftItems    GiftItem[]
+  guests       Guest[]
+  groomsmen    Groomsman[]
+  transactions Transaction[]
+
+  @@map("weddings")
+}
+
+// -------------------------------------------------------
+// MODEL: GiftItem
+// An item on the wedding's hybrid gift list.
+// Can be physical (guest brings it) or virtual (guest pays online).
+// -------------------------------------------------------
+model GiftItem {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  imageUrl    String?   @map("image_url")
+  price       Decimal?  @db.Decimal(10, 2)            // Only required for virtual gifts
+  type        GiftType  @default(VIRTUAL)
+  isAvailable Boolean   @default(true) @map("is_available") // False when physically reserved
+  externalUrl String?   @map("external_url")           // Optional store link
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  // Owner
+  weddingId   String    @map("wedding_id")
+  wedding     Wedding   @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+
+  // A physical gift can have one active reservation
+  reservation GiftReservation?
+
+  @@map("gift_items")
+}
+
+// -------------------------------------------------------
+// MODEL: GiftReservation
+// Tracks when a guest reserves a physical gift.
+// This prevents two guests from bringing the same item.
+// One reservation per gift item (enforced via @unique).
+// -------------------------------------------------------
+model GiftReservation {
+  id          String                @id @default(cuid())
+  guestName   String                @map("guest_name")
+  guestEmail  String?               @map("guest_email")
+  guestPhone  String?               @map("guest_phone")
+  message     String?               // Optional message to the couple
+  status      GiftReservationStatus @default(RESERVED)
+  reservedAt  DateTime              @default(now()) @map("reserved_at")
+  updatedAt   DateTime              @updatedAt @map("updated_at")
+
+  // One reservation per gift item
+  giftItemId  String    @unique @map("gift_item_id")
+  giftItem    GiftItem  @relation(fields: [giftItemId], references: [id], onDelete: Cascade)
+
+  @@map("gift_reservations")
+}
+
+// -------------------------------------------------------
+// MODEL: Guest
+// Represents an invited person for the wedding.
+// Can belong to a group (family, work, friends, etc.).
+// -------------------------------------------------------
+model Guest {
+  id              String      @id @default(cuid())
+  name            String
+  email           String?
+  phone           String?
+  group           String?                               // e.g. "Família", "Trabalho", "Amigos"
+  maxCompanions   Int         @default(0) @map("max_companions") // How many +1s this guest can bring
+  tableNumber     Int?        @map("table_number")
+  notes           String?
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  // Owner
+  weddingId       String      @map("wedding_id")
+  wedding         Wedding     @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+
+  // RSVP response
+  rsvpResponse    RsvpResponse?
+
+  @@map("guests")
+}
+
+// -------------------------------------------------------
+// MODEL: RsvpResponse
+// Stores the guest's confirmation of attendance.
+// Linked to a Guest, updated via WhatsApp or email.
+// -------------------------------------------------------
+model RsvpResponse {
+  id              String     @id @default(cuid())
+  status          RsvpStatus @default(PENDING)
+  confirmedCount  Int        @default(0) @map("confirmed_count") // Including companions
+  dietaryNotes    String?    @map("dietary_notes")
+  message         String?
+  respondedAt     DateTime?  @map("responded_at")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+
+  // One RSVP per guest
+  guestId         String     @unique @map("guest_id")
+  guest           Guest      @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@map("rsvp_responses")
+}
+
+// -------------------------------------------------------
+// MODEL: Groomsman
+// Represents a groomsman or bridesmaid in the wedding party.
+// Linked to their personalized Groomsmen Manual entry.
+// -------------------------------------------------------
+model Groomsman {
+  id            String        @id @default(cuid())
+  name          String
+  role          GroomsmanRole @default(GROOMSMAN)
+  email         String?
+  phone         String?
+  photoUrl      String?       @map("photo_url")
+  colorPalette  String?       @map("color_palette")  // Hex color code for their attire
+  notes         String?                               // Specific instructions
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  // Owner
+  weddingId     String        @map("wedding_id")
+  wedding       Wedding       @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+
+  @@map("groomsmen")
+}
+
+// -------------------------------------------------------
+// MODEL: Transaction
+// Financial ledger for all money movement on the platform.
+// Every PIX received, platform fee, and payout is recorded here.
+// -------------------------------------------------------
+model Transaction {
+  id              String          @id @default(cuid())
+  type            TransactionType
+  amountCents     Int             @map("amount_cents")  // Store in cents to avoid float issues
+  currency        String          @default("BRL")
+  description     String?
+  externalId      String?         @map("external_id")   // Stripe/Pagar.me charge ID
+  metadata        Json?                                  // Extra provider-specific data
+  createdAt       DateTime        @default(now()) @map("created_at")
+
+  // Owner
+  weddingId       String          @map("wedding_id")
+  wedding         Wedding         @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+
+  @@map("transactions")
+}
+
+// -------------------------------------------------------
+// MODEL: Payout
+// A withdrawal request made by the couple.
+// Requires KYC (identity verification) before processing.
+// -------------------------------------------------------
+model Payout {
+  id              String       @id @default(cuid())
+  amountCents     Int          @map("amount_cents")
+  status          PayoutStatus @default(PENDING)
+  pixKey          String?      @map("pix_key")          // Couple's PIX key
+  bankDetails     Json?        @map("bank_details")     // Optional bank account info
+  rejectionReason String?      @map("rejection_reason")
+  requestedAt     DateTime     @default(now()) @map("requested_at")
+  processedAt     DateTime?    @map("processed_at")
+
+  // Owner (via wedding)
+  weddingId       String       @map("wedding_id")
+
+  @@map("payouts")
+}

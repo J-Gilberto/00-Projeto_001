@@ -1,0 +1,46 @@
+version: "3.9"
+
+# =====================================================
+# VowGifts — Local Development Environment
+# Run: docker-compose up -d
+# Stop: docker-compose down
+# =====================================================
+
+services:
+  # PostgreSQL database — handles all financial and event data (ACID compliant)
+  postgres:
+    image: postgres:16-alpine
+    container_name: vowgifts_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vowgifts
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: vowgifts_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vowgifts -d vowgifts_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis — used for caching, sessions, and BullMQ job queues
+  redis:
+    image: redis:7-alpine
+    container_name: vowgifts_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:

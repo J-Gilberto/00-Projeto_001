@@ -1,0 +1,16 @@
+﻿apps/api/src/modules/auth/dto/login.dto.ts(11,5): error TS2564: Property 'email' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/auth/dto/login.dto.ts(16,5): error TS2564: Property 'password' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/auth/dto/register.dto.ts(15,5): error TS2564: Property 'email' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/auth/dto/register.dto.ts(21,5): error TS2564: Property 'password' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/auth/dto/register.dto.ts(27,5): error TS2564: Property 'coupleName' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/financials/dto/request-payout.dto.ts(11,5): error TS2564: Property 'weddingId' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/financials/dto/request-payout.dto.ts(16,5): error TS2564: Property 'amountCents' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/gifts/dto/create-gift-item.dto.ts(13,5): error TS2564: Property 'name' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/gifts/dto/create-gift-item.dto.ts(34,5): error TS2564: Property 'type' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/gifts/dto/reserve-gift.dto.ts(12,5): error TS2564: Property 'guestName' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/groomsmen/dto/create-groomsman.dto.ts(12,5): error TS2564: Property 'name' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/groomsmen/dto/create-groomsman.dto.ts(16,5): error TS2564: Property 'role' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/guests/dto/create-guest.dto.ts(11,5): error TS2564: Property 'name' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/payments/payments.controller.ts(13,5): error TS2564: Property 'giftItemId' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/payments/payments.controller.ts(16,5): error TS2564: Property 'method' has no initializer and is not definitely assigned in the constructor.
+apps/api/src/modules/rsvp/dto/confirm-rsvp.dto.ts(11,5): error TS2564: Property 'status' has no initializer and is not definitely assigned in the constructor.
